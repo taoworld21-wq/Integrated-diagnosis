@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>4뇌 통합 진단</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+  :root{
+    --bg: #ffffff;
+    --ink: #1b2b3a;      /* 짙은 남색 — 본문 글자 */
+    --ink-soft: #45566a;
+    --line: #dbe2e8;
+    --accent: #b8862e;   /* 차분한 금색 — 포인트 */
+    --accent-soft: #f3e6cc;
+    --brain: #2f5d50;    /* 깊은 청록 — '뇌' 상징색 */
+    --brain-soft: #e3ede9;
+    --danger-soft: #f7f2e8;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    padding: 32px 16px 80px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    line-height: 1.6;
+  }
+
+  .wrap{
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* ---- 헤더 ---- */
+  .eyebrow{
+    text-align:center;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--brain);
+    margin-bottom: 6px;
+  }
+  h1{
+    text-align:center;
+    font-size: 30px;
+    font-weight: 900;
+    margin: 0 0 6px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .sub{
+    text-align:center;
+    font-size: 17px;
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+  }
+
+  /* ---- 시그니처: 4개의 원이 겹쳐지며 채워지는 게이지 ---- */
+  .gauge-box{
+    display:flex;
+    justify-content:center;
+    margin: 8px 0 30px;
+  }
+  .gauge{
+    position: relative;
+    width: 168px;
+    height: 168px;
+  }
+  .gauge svg{ width:100%; height:100%; transform: rotate(-90deg); }
+  .gauge circle{
+    fill:none;
+    stroke-width: 14;
+  }
+  .gauge .track{ stroke: #edf1f3; }
+  .gauge .fill{
+    stroke: var(--brain);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s ease;
+  }
+  .gauge-num{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .gauge-num .n{ font-size: 44px; font-weight: 900; color: var(--brain); line-height:1; }
+  .gauge-num .d{ font-size: 15px; color: var(--ink-soft); margin-top:4px; font-weight:500; }
+
+  /* ---- 체크리스트 카드 ---- */
+  .card{
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 6px;
+    background: #fff;
+  }
+  .item{
+    display:flex;
+    align-items:center;
+    gap: 16px;
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+    border-radius: 10px;
+  }
+  .item:last-child{ border-bottom: none; }
+  .item:hover{ background: #fafbfb; }
+  .item.checked{ background: var(--brain-soft); }
+
+  .box{
+    flex: 0 0 auto;
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 2.5px solid #9aa8b4;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff;
+    transition: all 0.15s ease;
+  }
+  .item.checked .box{
+    background: var(--brain);
+    border-color: var(--brain);
+  }
+  .box svg{ width:18px; height:18px; opacity:0; transition: opacity 0.15s ease; }
+  .item.checked .box svg{ opacity:1; }
+
+  .item span.txt{
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .item.checked span.txt{ color: var(--brain); font-weight:700; }
+
+  input[type=checkbox]{ display:none; }
+
+  /* ---- 제출 버튼 ---- */
+  .submit-row{
+    margin-top: 26px;
+    display:flex;
+    justify-content:center;
+  }
+  button#submitBtn{
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--brain);
+    border: none;
+    border-radius: 14px;
+    padding: 18px 56px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1e3f36;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  button#submitBtn:active{
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #1e3f36;
+  }
+
+  /* ---- 결과 ---- */
+  .result{
+    margin-top: 28px;
+    padding: 26px 22px;
+    border-radius: 16px;
+    background: var(--accent-soft);
+    border: 2px solid var(--accent);
+    text-align:center;
+    display:none;
+  }
+  .result.show{ display:block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(10px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .result .lead{
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+    font-weight:500;
+  }
+  .result .grade{
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height:1.4;
+  }
+  .result .grade .blank{
+    display:inline-block;
+    border-bottom: 3px solid var(--accent);
+    padding: 0 10px 2px;
+    margin: 0 4px;
+  }
+  .result .desc{
+    margin-top: 14px;
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+  .legend{
+    margin-top: 36px;
+    border-top: 1px dashed var(--line);
+    padding-top: 20px;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+  .legend .row{ display:flex; justify-content:space-between; padding: 4px 6px; }
+  .legend .row b{ color: var(--ink); }
+
+  @media (max-width: 420px){
+    h1{ font-size: 25px; }
+    .item span.txt{ font-size: 16.5px; }
+    button#submitBtn{ padding: 16px 40px; font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">전뇌(全腦) 통합 자가 진단</div>
+  <h1>4뇌 통합 진단하기</h1>
+  <p class="sub">아래 여덟 문항 중 지금의 나에게 해당하는 것을 체크해 보세요</p>
+
+  <div class="gauge-box">
+    <div class="gauge">
+      <svg viewBox="0 0 168 168">
+        <circle class="track" cx="84" cy="84" r="74"></circle>
+        <circle class="fill" id="gaugeFill" cx="84" cy="84" r="74"
+                stroke-dasharray="464.96" stroke-dashoffset="464.96"></circle>
+      </svg>
+      <div class="gauge-num">
+        <div class="n" id="gaugeNum">0</div>
+        <div class="d">/ 8 문항</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="checklist">
+    <label class="item" data-idx="0">
+      <input type="checkbox">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="txt">생각과 감정, 행동, 본능이 서로 어긋나지 않고 하나의 흐름으로 맞물려 돈다.</span>
+    </label>
+    <label class="item" data-idx="1">
+      <input type="checkbox">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="txt">갈등 상황에서 '누가 이길 것인가'보다 '어떻게 조율할 것인가'를 먼저 묻는다.</span>
+    </label>
+    <label class="item" data-idx="2">
+      <input type="checkbox">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="txt">나의 의식적 선택과 무의식적 행동 패턴이 서로 어우러진다.</span>
+    </label>
+    <label class="item" data-idx="3">
+      <input type="checkbox">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="txt">결정을 내릴 때 머리로 끙끙대기보다 직관의 알아차림이 먼저 다가온다.</span>
+    </label>
+    <label class="item" data-idx="4">
+      <input type="checkbox">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="txt">일상의 활동 속에서 몰입 상태를 자주 겪으며 시간 감각이 예전과 달라진다.</span>
+    </label>
+    <label class="item" data-idx="5">
+      <input type="checkbox">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="txt">내 삶 전체가 의미 있게 이어져 있고, 우주와 공명한다는 감각이 끊이지 않는다.</span>
+    </label>
+    <label class="item" data-idx="6">
+      <input type="checkbox">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="txt">과거의 상처나 미래의 두려움에 휩쓸리지 않고 '지금 여기'의 중심을 지키며 응답한다.</span>
+    </label>
+    <label class="item" data-idx="7">
+      <input type="checkbox">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="txt">지금 이 순간, 본능과 행위, 감정과 생각 어느 하나도 짓눌리지 않고 살아 있다.</span>
+    </label>
+  </div>
+
+  <div class="submit-row">
+    <button id="submitBtn" type="button">제출하기</button>
+  </div>
+
+  <div class="result" id="resultBox">
+    <div class="lead">진단 결과</div>
+    <div class="grade">당신의 4전뇌는 <span class="blank" id="gradeText">-</span>단계입니다</div>
+    <div class="desc" id="gradeDesc"></div>
+  </div>
+
+  <div class="legend">
+    <div class="row"><span>0~3개 체크</span><b>통합의 시작</b></div>
+    <div class="row"><span>4~6개 체크</span><b>통합 진행 중</b></div>
+    <div class="row"><span>7~8개 체크</span><b>통합 완성에 가까움</b></div>
+  </div>
+
+</div>
+
+<script>
+  const items = document.querySelectorAll('.item');
+  const gaugeFill = document.getElementById('gaugeFill');
+  const gaugeNum = document.getElementById('gaugeNum');
+  const CIRC = 464.96;
+
+  function updateGauge(){
+    const checked = document.querySelectorAll('.item.checked').length;
+    gaugeNum.textContent = checked;
+    const offset = CIRC - (CIRC * checked / 8);
+    gaugeFill.style.strokeDashoffset = offset;
+  }
+
+  items.forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      item.classList.toggle('checked');
+      const cb = item.querySelector('input[type=checkbox]');
+      cb.checked = item.classList.contains('checked');
+      updateGauge();
+    });
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const checked = document.querySelectorAll('.item.checked').length;
+    let grade, desc;
+    if(checked <= 3){
+      grade = '통합의 시작';
+      desc = '생각, 감정, 행동, 본능이 아직 각자의 길을 걷고 있는 단계입니다. 하루 한 번, 지금 이 순간의 몸과 마음을 가만히 알아차리는 시간을 가져보세요.';
+    } else if(checked <= 6){
+      grade = '통합 진행 중';
+      desc = '네 갈래의 흐름이 서서히 하나로 모이고 있습니다. 갈등이 생길 때 조율의 질문을 던지는 연습을 이어가 보세요.';
+    } else {
+      grade = '통합 완성에 가까움';
+      desc = '생각과 감정, 행동과 본능이 하나의 흐름으로 맞물려 돌고 있습니다. 지금의 중심을 꾸준히 지켜나가시길 바랍니다.';
+    }
+    document.getElementById('gradeText').textContent = grade;
+    document.getElementById('gradeDesc').textContent = desc;
+    const box = document.getElementById('resultBox');
+    box.classList.add('show');
+    box.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+
+  updateGauge();
+</script>
+</body>
+</html>
