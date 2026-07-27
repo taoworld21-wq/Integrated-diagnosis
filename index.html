@@ -341,6 +341,17 @@
   });
 
   updateGauge();
+
+  // ---- 부모 페이지(iframe)로 실제 높이를 전달해 자동으로 크기를 맞춤 ----
+  function sendHeight(){
+    const h = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: 'iframeHeight', height: h }, '*');
+  }
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+  // 체크/제출 등으로 결과 영역이 열리고 닫힐 때도 높이가 바뀌므로 매번 갱신
+  document.getElementById('checklist').addEventListener('click', () => setTimeout(sendHeight, 50));
+  document.getElementById('submitBtn').addEventListener('click', () => setTimeout(sendHeight, 100));
 </script>
 </body>
 </html>
